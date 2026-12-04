@@ -1,0 +1,31 @@
+name: Stale
+
+on:
+  schedule:
+    - cron: "23 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  issues: write
+  pull-requests: write
+
+jobs:
+  stale:
+    name: Flag stale threads
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/stale@v9
+        with:
+          days-before-stale: 30
+          days-before-close: 14
+          stale-issue-label: stale
+          stale-pr-label: stale
+          exempt-issue-labels: 'decision,security,pinned'
+          exempt-pr-labels: 'decision,security,pinned'
+          stale-issue-message: >
+            This issue has had no activity for 30 days. It may no longer reflect
+            the programme. Close it, or say why it still matters.
+          stale-pr-message: >
+            This pull request has had no activity for 30 days. If it is still
+            wanted, leave a note; otherwise it will be closed in 14 days.
+          operations-per-run: 50

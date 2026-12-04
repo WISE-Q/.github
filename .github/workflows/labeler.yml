@@ -1,0 +1,56 @@
+name: Labeler
+
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  label:
+    name: Apply labels
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const { owner, repo } = context.repo;
+            const pr = context.payload.pull_request;
+            const labels = new Set();
+
+            const body = `${pr.title}\n${(pr.body || '')}`.toLowerCase();
+
+            if (/^(fix|bug|hotfix)\b/.test(pr.title.toLowerCase()) || /\bbug\b/.test(body)) {
+              labels.add('bug');
+            }
+            if (/^(feat|feature)\b/.test(pr.title.toLowerCase())) {
+              labels.add('enhancement');
+            }
+            if (/^docs?\b/.test(pr.title.toLowerCase()) || body.includes('documentation')) {
+              labels.add('documentation');
+            }
+            if (/\b(decision|blocker|needs-owner)\b/.test(body)) {
+              labels.add('decision');
+            }
+            if (/\b(security|credential|secret|vuln)\b/.test(body)) {
+              labels.add('security');
+            }
+            if (/\b(automation|schedule|cron|job)\b/.test(body)) {
+              labels.add('automation');
+            }
+            if (/\b(evidence|measured|figure|metric)\b/.test(body)) {
+              labels.add('evidence');
+            }
+
+            if (labels.size === 0) {
+              core.info('No labels matched.');
+              return;
+            }
+
+            await github.rest.issues.addLabels({
+              owner, repo, issue_number: pr.number,
+              labels: [...labels],
+            });

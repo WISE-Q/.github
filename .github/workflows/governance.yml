@@ -1,0 +1,73 @@
+name: Governance
+
+# Org-wide policy check. Runs for every repository in the WISE-Q organisation.
+on:
+  repository_dispatch:
+    types: [governance-audit]
+  workflow_dispatch:
+  schedule:
+    - cron: "17 6 * * 1"
+
+permissions:
+  contents: read
+  organization: read
+
+jobs:
+  audit:
+    name: Policy audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Audit repository settings
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const { owner, repo } = context.repo;
+            const perPage = 100;
+            const label = '::notice::';
+            const warn = '::warning::';
+            const errors = [];
+
+            const { data: r } = await github.rest.repos.get({ owner, repo });
+
+            // 1. Visibility: commercial repos must stay private.
+            if (r.private !== true && !r.name.startsWith('wiseq-stock-dashboard')) {
+              errors.push(`${label}${repo} is public. Only wiseq-stock-dashboard may be public.`);
+            }
+
+            // 2. Wiki is off everywhere: it drifts from the tracked docs.
+            if (r.has_wiki === true) {
+              errors.push(`${label}${repo} has a wiki enabled. Wiki content is untracked and drifts.`);
+            }
+
+            // 3. Squash merge is the only merge strategy.
+            if (r.allow_merge_commit === true || r.allow_rebase_merge === true) {
+              errors.push(`${warn}${repo} allows merge commits or rebase merges. Squash only.`);
+            }
+
+            // 4. Branches are deleted on merge.
+            if (r.delete_branch_on_merge !== true) {
+              errors.push(`${warn}${repo} does not delete merged branches.`);
+            }
+
+            // 5. Every repo carries the WiseQ topic.
+            const { data: t } = await github.rest.repos.getAllTopics({ owner, repo });
+            if (!t.names.includes('wiseq')) {
+              errors.push(`${label}${repo} is missing the 'wiseq' topic.`);
+            }
+
+            // 6. Default branch is main.
+            if (r.default_branch !== 'main') {
+              errors.push(`${warn}${repo} default branch is '${r.default_branch}', expected 'main'.`);
+            }
+
+            // 7. No stray forks.
+            if (r.fork === true) {
+              errors.push(`${warn}${repo} is a fork.`);
+            }
+
+            if (errors.length) {
+              core.setFailed(errors.join('\n'));
+            } else {
+              core.info(`Policy audit passed for ${owner}/${repo}.`);
+            }

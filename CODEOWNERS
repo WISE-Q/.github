@@ -1,0 +1,31 @@
+# WISE-Q organisation-wide CODEOWNERS
+# https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+
+# Default owners for everything in every repository
+*                               @WISE-Q/core-developers
+
+# Commercial doctrine and negotiation prep are owner-reviewed by definition
+/wiseq-internal/                @WISE-Q/core-developers
+
+# Automation that touches a live system
+/wiseq-ai-automation/           @WISE-Q/automation-team
+/wiseq-catalogue/               @WISE-Q/automation-team
+/wiseq-marketplace-operations/  @WISE-Q/automation-team
+/wiseq-postnl-and-bookkeeping/  @WISE-Q/automation-team
+/wiseq-pricing-and-margin/      @WISE-Q/automation-team
+/wiseq-school-orders/           @WISE-Q/automation-team
+/wiseq-shipping-and-fulfilment/ @WISE-Q/automation-team
+/wiseq-stock-and-purchasing/    @WISE-Q/automation-team
+/wiseq-storefront-and-growth/   @WISE-Q/automation-team
+/wiseq-warranty-and-support/    @WISE-Q/automation-team
+
+# Platform and deployment
+/wiseq-server/                  @WISE-Q/devops-team
+/wiseq-mcp-bridge/              @WISE-Q/devops-team
+
+# Programme and evidence
+/wiseq-index/                   @WISE-Q/research-team
+/wiseq-programme/               @WISE-Q/research-team
+/wiseq-questionnaires/          @WISE-Q/research-team
+/wiseq-tooling/                 @WISE-Q/research-team
+/wiseq-evidence/                @WISE-Q/research-team
